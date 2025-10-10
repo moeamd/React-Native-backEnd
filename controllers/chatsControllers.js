@@ -4,12 +4,12 @@ export const createChat = async (req,res)=> {
     try {
         const {members} = req.body;
         const createdAt = new Date().toISOString();
-    
+        console.log("members:", members);
         const  newChat = await chatCollection.add({
             members,
             createdAt,
             lastMessage:null,
-            lastMessageAt: null,
+            lastMessageAt: new Date().toISOString(),
         })
     
         res.status(201).json({id: newChat.id})
@@ -21,11 +21,12 @@ export const createChat = async (req,res)=> {
 export const getUserChats = async (req,res)=> {
     try {
         const userId = req.user.id;
-        const snapshot = await chatCollection.where('members', "array-contains", userId).get();
+        console.log(userId);
+        
+        const snapshot = await chatCollection.where('members', "array-contains",userId).get();
         if (snapshot.empty) {
-            res.status(200).json([])
+            return res.status(200).json([])
         }
-
         const chats = snapshot.docs.map(doc=> ({
             id: doc.id,
             ...doc.data(),
@@ -35,8 +36,8 @@ export const getUserChats = async (req,res)=> {
     }catch(err) {
         res.status(500).json({error : err.message})
     }
-
 }
+
 export const sendMessage = async (req,res)=> {
     try{
     const {chatId} = req.params;

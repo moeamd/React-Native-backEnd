@@ -13,6 +13,40 @@ const router = express.Router();
 
 /**
  * @swagger
+ * components:
+ *   schemas:
+ *     Post:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *         title:
+ *           type: string
+ *         content:
+ *           type: string
+ *         authorId:
+ *           type: string
+ *         authorName:
+ *           type: string
+ *         userImageUrl:
+ *           type: string
+ *           nullable: true
+ *         imageUrl:
+ *           type: string
+ *           nullable: true
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ *         likes:
+ *           type: integer
+ *         likesBy:
+ *           type: array
+ *           items:
+ *             type: string
+ */
+
+/**
+ * @swagger
  * tags:
  *   name: Posts
  *   description: Blog posts management
@@ -29,6 +63,12 @@ const router = express.Router();
  *     responses:
  *       200:
  *         description: List of posts
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Post'
  */
 router.get("/", authMiddleware, getAllPosts);
 
@@ -57,6 +97,12 @@ router.get("/", authMiddleware, getAllPosts);
  *     responses:
  *       201:
  *         description: Post created
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Post'
+ *       400:
+ *         description: Missing title or content
  */
 router.post("/", authMiddleware, requireRole(["admin", "user"]), upload.single("image"), createPost);
 
@@ -88,6 +134,14 @@ router.post("/", authMiddleware, requireRole(["admin", "user"]), upload.single("
  *     responses:
  *       200:
  *         description: Post updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Post'
+ *       403:
+ *         description: Not allowed
+ *       404:
+ *         description: Post not found
  *   delete:
  *     summary: Delete a post
  *     tags: [Posts]
@@ -100,8 +154,21 @@ router.post("/", authMiddleware, requireRole(["admin", "user"]), upload.single("
  *         schema:
  *           type: string
  *     responses:
- *       204:
+ *       200:
  *         description: Post deleted
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                 postId:
+ *                   type: string
+ *       403:
+ *         description: Not allowed
+ *       404:
+ *         description: Post not found
  */
 router.put("/:id", authMiddleware, requireRole(["admin", "user"]), updatePost);
 router.delete("/:id", authMiddleware, requireRole(["admin", "user"]), deletePost);

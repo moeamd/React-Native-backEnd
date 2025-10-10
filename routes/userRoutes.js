@@ -2,7 +2,54 @@ import express from 'express'
 import { deleteUser, getAllUsers, getCurrentUser, getUserById, updatedUser } from '../controllers/userControllers.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 
+
+
 const router = express.Router();
+
+/**
+ * @swagger
+ * components:
+ *   securitySchemes:
+ *     bearerAuth:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *   schemas:
+ *     User:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: string
+ *         name:
+ *           type: string
+ *         email:
+ *           type: string
+ *         username:
+ *           type: string
+ *         imageUrl:
+ *           type: string
+ *           nullable: true
+ *         age:
+ *           type: integer
+ *           nullable: true
+ *         role:
+ *           type: string
+ *         followersNum:
+ *           type: integer
+ *         followersId:
+ *           type: array
+ *           items:
+ *             type: string
+ *         bio:
+ *           type: string
+ *         status:
+ *           type: boolean
+ *         postsCount:
+ *           type: integer
+ *         createdAt:
+ *           type: string
+ *           format: date-time
+ */
 
 /**
  * @swagger
@@ -20,6 +67,15 @@ const router = express.Router();
  *     responses:
  *       200:
  *         description: List of users
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 users:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/User'
  */
 router.route('/').get(getAllUsers)
 
@@ -34,6 +90,10 @@ router.route('/').get(getAllUsers)
  *     responses:
  *       200:
  *         description: Current user info
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
  *       401:
  *         description: Unauthorized
  */
@@ -54,6 +114,10 @@ router.route('/me').get(authMiddleware, getCurrentUser)
  *     responses:
  *       200:
  *         description: User data
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
  *       404:
  *         description: User not found
  *   put:
@@ -79,6 +143,10 @@ router.route('/me').get(authMiddleware, getCurrentUser)
  *     responses:
  *       200:
  *         description: User updated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/User'
  *   delete:
  *     summary: Delete user by ID
  *     tags: [Users]

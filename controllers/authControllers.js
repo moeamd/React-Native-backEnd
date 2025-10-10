@@ -49,7 +49,9 @@ export const createNewUser = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const newUser = await userCollection.add({
+    const newUserRef = userCollection.doc();
+    await newUserRef.set({
+      id:newUserRef.id,
       imageUrl,
       name,
       email,
@@ -68,7 +70,7 @@ export const createNewUser = async (req, res) => {
 
     return res.status(201).json({
       message: "User created successfully",
-      id: newUser.id,
+      id: newUserRef.id,
       email,
       name,
       imageUrl,
@@ -125,7 +127,7 @@ export const login = async (req, res) => {
     };
     return res.status(200).json({
       message: "Login successful",
-      user: responseUser,
+      user: userDoc.id,
       token,
     });
   } catch (err) {

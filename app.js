@@ -36,7 +36,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Middleware
 app.use(
   cors({
-    origin: 'https://effervescent-florentine-67b4f3.netlify.app',
+    origin: '*',
     credentials: true,
   })
 );
@@ -54,6 +54,6 @@ app.use((req, res, next) => {
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/posts", authMiddleware, postRouter);
-app.use("/api/chats", chatRouter);
+app.use("/api/chats", authMiddleware,chatRouter);
 
 export default app;
